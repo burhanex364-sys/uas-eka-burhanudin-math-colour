@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Belajar berhitung dan mengenal warna untuk anak usia 3–5 tahun"
+    />
+    <title>Math &amp; Color</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">✿ Math <b>&amp;</b> Color</a
+      ><span class="age">Belajar seru usia 3–5 tahun</span>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="tag">Yuk, bermain dan belajar!</p>
+          <h1>Berhitung jadi<br /><span>lebih berwarna</span></h1>
+          <p>Hitung benda dan pilih warna. Siap bermain?</p>
+          <button id="start">Mulai bermain →</button>
+        </div>
+        <div class="rainbow" aria-hidden="true">
+          🌈<small>🐻　🍎　⭐</small>
+        </div>
+      </section>
+      <section id="game">
+        <div class="heading">
+          <div>
+            <p class="tag">Tantangan hari ini</p>
+            <h2>Ayo hitung bersama!</h2>
+          </div>
+          <div class="level-info">
+            <strong>Level <span id="round">1</span> / 50</strong>
+            <span id="difficulty" class="difficulty">Pemula · hitung 1–5</span>
+            <span class="score-label">Poin: <span id="score">0</span> / 500</span>
+          </div>
+        </div>
+        <div class="card">
+          <p id="question"></p>
+          <div id="objects" class="objects"></div>
+          <p>Pilih angka yang cocok:</p>
+          <div id="answers" class="answers"></div>
+          <p id="feedback" aria-live="polite">Pilih jawabanmu, ya!</p>
+          <details id="parent-panel" class="parent-panel" hidden>
+            <summary>Catatan untuk orang tua</summary>
+            <p id="level-summary"></p>
+            <button id="report-button" class="report-button" type="button">Buat catatan AI</button>
+            <p id="report-result" class="report-result" aria-live="polite"></p>
+          </details>
+          <div id="coloring" hidden>
+            <p class="sketch-title" id="sketch-title">Sketsa hewan untuk diwarnai:</p>
+            <div id="sketch"></div>
+            <p>Pilih warna untuk gambarnya:</p>
+            <div class="colors">
+              <button class="dot red" aria-label="Merah"></button
+              ><button class="dot yellow" aria-label="Kuning"></button
+              ><button class="dot blue" aria-label="Biru"></button
+              ><button class="dot green" aria-label="Hijau"></button>
+            </div>
+          </div>
+          <button id="next" hidden>Soal berikutnya →</button>
+          <button id="restart" hidden>Mulai lagi ↻</button>
+        </div>
+      </section>
+      <aside>
+        💡
+        <span
+          ><b>Untuk orang tua:</b> Dampingi anak saat bermain. Aktivitas
+          dirancang singkat dan menyenangkan.</span
+        >
+      </aside>
+    </main>
+    <footer>
+      Math &amp; Color <span>Belajar sedikit demi sedikit 🌱</span>
+    </footer>
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
