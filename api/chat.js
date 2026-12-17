@@ -1,0 +1,81 @@
+export default async function handler(request, response) {
+  if (request.method !== "POST") {
+    return response.status(405).json({ error: "Gunakan metode POST." });
+  }
+
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  const model = process.env.OPENROUTER_MODEL;
+  if (!apiKey || !model) {
+    return response.status(503).json({
+      error: "Atur OPENROUTER_API_KEY dan OPENROUTER_MODEL di Environment Variables Vercel.",
+    });
+  }
+
+  const observation = request.body?.observation;
+  if (
+    !observation ||
+    !Number.isInteger(observation.levelNumber) ||
+    observation.levelNumber < 1 ||
+    observation.levelNumber > 50 ||
+    typeof observation.skill !== "string" ||
+    !Array.isArray(observation.attempts) ||
+    observation.attempts.length < 1 ||
+    observation.attempts.length > 12 ||
+    !observation.attempts.every((answer) => Number.isInteger(answer) && answer >= 1 && answer <= 12)
+  ) {
+    return response.status(400).json({ error: "Data hasil level tidak valid." });
+  }
+
+  const safeObservation = {
+    levelNumber: observation.levelNumber,
+    skill: observation.skill.slice(0, 80),
+    difficulty: String(observation.difficulty || "").slice(0, 80),
+    attempts: observation.attempts,
+    wrongAnswers: Array.isArray(observation.wrongAnswers) ? observation.wrongAnswers.slice(0, 11) : [],
+    points: Number.isInteger(observation.points) ? observation.points : 0,
+    previousSameSkillResults: Array.isArray(observation.previousSameSkillResults)
+      ? observation.previousSameSkillResults.slice(-10)
+      : [],
+  };
+
+  try {
+    const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + apiKey,
+        "Content-Type": "application/json",
+        ...(process.env.APP_URL ? { "HTTP-Referer": process.env.APP_URL } : {}),
+        "X-Title": "Math & Color",
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          {
+            role: "system",
+            content:
+              "Kamu menyusun catatan belajar singkat untuk orang tua anak usia 3–5 tahun. " +
+              "Gunakan hanya data observasi yang diberikan. Jangan mendiagnosis, memberi label, " +
+              "atau menyimpulkan kemampuan menetap dari satu kesalahan. Jelaskan apa yang terjadi " +
+              "di level ini, sebutkan bila bukti masih terbatas, lalu beri satu saran latihan yang " +
+              "hangat dan sederhana. Maksimal 3 kalimat, bahasa Indonesia. Jangan meminta atau " +
+              "menyebut data pribadi anak.",
+          },
+          { role: "user", content: JSON.stringify(safeObservation) },
+        ],
+        max_tokens: 180,
+      }),
+    });
+
+    if (!upstream.ok) {
+      return response.status(502).json({ error: "OpenRouter belum dapat membuat catatan." });
+    }
+    const data = await upstream.json();
+    const reply = data.choices?.[0]?.message?.content;
+    if (typeof reply !== "string" || !reply.trim()) {
+      return response.status(502).json({ error: "AI tidak mengembalikan catatan." });
+    }
+    return response.status(200).json({ reply: reply.trim() });
+  } catch {
+    return response.status(502).json({ error: "Tidak dapat menghubungi OpenRouter saat ini." });
+  }
+}
