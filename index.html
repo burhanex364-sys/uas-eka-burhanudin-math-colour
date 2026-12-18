@@ -1,82 +1,673 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      name="description"
-      content="Belajar berhitung dan mengenal warna untuk anak usia 3–5 tahun"
-    />
-    <title>Math &amp; Color</title>
-    <link rel="stylesheet" href="/css/style.css" />
-  </head>
-  <body>
-    <header>
-      <a class="brand" href="/">✿ Math <b>&amp;</b> Color</a
-      ><span class="age">Belajar seru usia 3–5 tahun</span>
-    </header>
-    <main>
-      <section class="hero">
-        <div>
-          <p class="tag">Yuk, bermain dan belajar!</p>
-          <h1>Berhitung jadi<br /><span>lebih berwarna</span></h1>
-          <p>Hitung benda dan pilih warna. Siap bermain?</p>
-          <button id="start">Mulai bermain →</button>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Math & Color - Belajar berhitung dan mewarnai buah dan sayur untuk anak usia 4-5 tahun.">
+  <title>Math & Color - Belajar Sambil Bermain</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff9ed;
+      color: #394238;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #fff;
+      padding: 18px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #f3e8d5;
+    }
+
+    .brand {
+      color: #477c53;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .age {
+      color: #8b806f;
+      font-size: 14px;
+    }
+
+    main {
+      width: min(900px, 92%);
+      margin: 35px auto;
+    }
+
+    .hero {
+      background: #e8f3df;
+      border-radius: 22px;
+      padding: 35px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .tag {
+      color: #65915e;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(30px, 6vw, 43px);
+      line-height: 1.2;
+      color: #365e40;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      margin-bottom: 15px;
+    }
+
+    .hero-decoration {
+      font-size: 38px;
+      margin-top: 10px;
+    }
+
+    .game-card {
+      background: white;
+      border: 2px solid #f0e5d3;
+      border-radius: 22px;
+      padding: 28px;
+      margin-bottom: 25px;
+      box-shadow: 0 5px 18px rgba(90, 75, 50, 0.06);
+    }
+
+    h2 {
+      color: #477c53;
+      font-size: 25px;
+      margin-bottom: 5px;
+    }
+
+    h3 {
+      color: #477c53;
+      font-size: 19px;
+      margin: 22px 0 10px;
+    }
+
+    .description {
+      color: #817869;
+      margin-bottom: 18px;
+    }
+
+    .category-list,
+    .item-list,
+    .answer-list,
+    .color-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 12px;
+      padding: 12px 18px;
+      transition: 0.2s;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .category-button,
+    .item-button {
+      background: #f6f0e5;
+      color: #625b4e;
+      border: 2px solid transparent;
+    }
+
+    .category-button.active,
+    .item-button.active {
+      background: #e8f3df;
+      border-color: #75a36e;
+      color: #365e40;
+    }
+
+    .item-button {
+      min-width: 110px;
+      padding: 14px;
+    }
+
+    .item-emoji {
+      display: block;
+      font-size: 30px;
+      margin-bottom: 5px;
+    }
+
+    .primary-button {
+      background: #5e9564;
+      color: white;
+      margin-top: 20px;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #477c53;
+    }
+
+    .question-box {
+      background: #fff7df;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .question-text {
+      font-size: 22px;
+      font-weight: bold;
+      color: #715c32;
+      margin-bottom: 15px;
+    }
+
+    .answer-button {
+      background: #f2edff;
+      color: #65528c;
+      min-width: 52px;
+      font-size: 20px;
+    }
+
+    .answer-button:hover {
+      background: #e2d9fa;
+    }
+
+    .feedback {
+      margin-top: 15px;
+      font-weight: bold;
+      min-height: 28px;
+    }
+
+    .sketch-area {
+      background: #fffdf8;
+      border: 2px dashed #d9cdb9;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    #sketch {
+      width: 100%;
+      max-width: 300px;
+      height: 230px;
+      margin: auto;
+      display: block;
+    }
+
+    #sketch .paintable {
+      fill: white;
+      stroke: #414141;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      cursor: pointer;
+    }
+
+    #sketch .detail {
+      fill: none;
+      stroke: #414141;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+
+    .color-button {
+      width: 43px;
+      height: 43px;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px #ddd;
+      padding: 0;
+    }
+
+    .color-button.active {
+      outline: 3px solid #555;
+      outline-offset: 3px;
+    }
+
+    .red { background: #ef6565; }
+    .yellow { background: #f5d34e; }
+    .blue { background: #72a9e8; }
+    .green { background: #77b96e; }
+    .orange { background: #f29b4b; }
+    .purple { background: #b18bd5; }
+
+    .instruction {
+      background: #edf6e9;
+      color: #456d43;
+      padding: 15px;
+      border-radius: 12px;
+      margin-top: 15px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .status {
+      color: #817869;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    .error-message {
+      color: #b23b3b;
+      background: #fff0ed;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #8b806f;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 15px 5%;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .hero,
+      .game-card {
+        padding: 22px 17px;
+      }
+
+      .question-text {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">✿ Math & Color</div>
+    <div class="age">Belajar seru usia 4–5 tahun</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="tag">Yuk, bermain dan belajar!</p>
+      <h1>Berhitung jadi<br>lebih berwarna</h1>
+      <p>Kenali buah dan sayur, belajar berhitung, lalu warnai gambarnya!</p>
+      <div class="hero-decoration">🍎 🥕 🍊 🌽</div>
+    </section>
+
+    <section class="game-card">
+      <p class="tag">LANGKAH 1</p>
+      <h2>Pilih kategori</h2>
+      <p class="description">Hari ini kita mau belajar tentang apa?</p>
+
+      <div class="category-list">
+        <button class="category-button active" data-category="buah">
+          🍎 Buah
+        </button>
+        <button class="category-button" data-category="sayur">
+          🥕 Sayur
+        </button>
+      </div>
+
+      <h3>Pilih gambar yang kamu suka</h3>
+      <div id="item-list" class="item-list"></div>
+
+      <button id="generate-button" class="primary-button">
+        Buat soal berhitung ✨
+      </button>
+
+      <p id="loading" class="status hidden">
+        Sedang menyiapkan soal dari AI. Tunggu sebentar, ya...
+      </p>
+
+      <p id="error" class="status error-message hidden"></p>
+    </section>
+
+    <section id="activity" class="game-card hidden">
+      <p class="tag">LANGKAH 2</p>
+      <h2>Ayo berhitung!</h2>
+
+      <div class="question-box">
+        <p id="question" class="question-text"></p>
+        <div id="answers" class="answer-list"></div>
+        <p id="feedback" class="feedback">
+          Pilih jawaban yang benar, ya!
+        </p>
+      </div>
+
+      <div id="coloring" class="hidden">
+        <p class="tag" style="margin-top:25px;">LANGKAH 3</p>
+        <h2>Waktunya mewarnai!</h2>
+        <p id="coloring-instruction" class="instruction"></p>
+
+        <div class="sketch-area">
+          <p id="sketch-title">Sketsa untuk diwarnai</p>
+          <svg id="sketch" viewBox="0 0 240 220"
+            xmlns="http://www.w3.org/2000/svg">
+          </svg>
+          <p class="status">Pilih warna, lalu sentuh bagian gambar!</p>
         </div>
-        <div class="rainbow" aria-hidden="true">
-          🌈<small>🐻　🍎　⭐</small>
+
+        <div class="color-list">
+          <button class="color-button red active" data-color="#ef6565" aria-label="Merah"></button>
+          <button class="color-button yellow" data-color="#f5d34e" aria-label="Kuning"></button>
+          <button class="color-button blue" data-color="#72a9e8" aria-label="Biru"></button>
+          <button class="color-button green" data-color="#77b96e" aria-label="Hijau"></button>
+          <button class="color-button orange" data-color="#f29b4b" aria-label="Oranye"></button>
+          <button class="color-button purple" data-color="#b18bd5" aria-label="Ungu"></button>
         </div>
-      </section>
-      <section id="game">
-        <div class="heading">
-          <div>
-            <p class="tag">Tantangan hari ini</p>
-            <h2>Ayo hitung bersama!</h2>
-          </div>
-          <div class="level-info">
-            <strong>Level <span id="round">1</span> / 50</strong>
-            <span id="difficulty" class="difficulty">Pemula · hitung 1–5</span>
-            <span class="score-label">Poin: <span id="score">0</span> / 500</span>
-          </div>
-        </div>
-        <div class="card">
-          <p id="question"></p>
-          <div id="objects" class="objects"></div>
-          <p>Pilih angka yang cocok:</p>
-          <div id="answers" class="answers"></div>
-          <p id="feedback" aria-live="polite">Pilih jawabanmu, ya!</p>
-          <details id="parent-panel" class="parent-panel" hidden>
-            <summary>Catatan untuk orang tua</summary>
-            <p id="level-summary"></p>
-            <button id="report-button" class="report-button" type="button">Buat catatan AI</button>
-            <p id="report-result" class="report-result" aria-live="polite"></p>
-          </details>
-          <div id="coloring" hidden>
-            <p class="sketch-title" id="sketch-title">Sketsa hewan untuk diwarnai:</p>
-            <div id="sketch"></div>
-            <p>Pilih warna untuk gambarnya:</p>
-            <div class="colors">
-              <button class="dot red" aria-label="Merah"></button
-              ><button class="dot yellow" aria-label="Kuning"></button
-              ><button class="dot blue" aria-label="Biru"></button
-              ><button class="dot green" aria-label="Hijau"></button>
-            </div>
-          </div>
-          <button id="next" hidden>Soal berikutnya →</button>
-          <button id="restart" hidden>Mulai lagi ↻</button>
-        </div>
-      </section>
-      <aside>
-        💡
-        <span
-          ><b>Untuk orang tua:</b> Dampingi anak saat bermain. Aktivitas
-          dirancang singkat dan menyenangkan.</span
-        >
-      </aside>
-    </main>
-    <footer>
-      Math &amp; Color <span>Belajar sedikit demi sedikit 🌱</span>
-    </footer>
-    <script type="module" src="/js/main.js"></script>
-  </body>
+
+        <p id="encouragement" class="instruction hidden"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Math & Color · Belajar sedikit demi sedikit 🌱
+  </footer>
+
+  <script>
+    const items = {
+      buah: [
+        { name: "Apel", emoji: "🍎" },
+        { name: "Pisang", emoji: "🍌" },
+        { name: "Jeruk", emoji: "🍊" },
+        { name: "Stroberi", emoji: "🍓" }
+      ],
+      sayur: [
+        { name: "Wortel", emoji: "🥕" },
+        { name: "Tomat", emoji: "🍅" },
+        { name: "Jagung", emoji: "🌽" },
+        { name: "Brokoli", emoji: "🥦" }
+      ]
+    };
+
+    const sketches = {
+      Apel: `
+        <path class="paintable" d="M120 72 C105 52 72 62 65 95 C55 132 82 181 113 180 C119 180 123 176 130 180 C161 187 190 137 178 98 C169 64 139 56 120 72 Z"/>
+        <path class="paintable" d="M119 70 C111 51 119 35 132 27 C138 45 132 60 119 70 Z"/>
+        <path class="paintable" d="M127 54 C143 30 166 36 169 42 C159 58 141 61 127 54 Z"/>
+        <path class="detail" d="M120 72 Q120 63 126 55"/>
+      `,
+      Pisang: `
+        <path class="paintable" d="M45 65 Q55 130 110 157 Q157 179 195 130 Q178 166 146 177 Q87 191 51 125 Q35 95 45 65 Z"/>
+        <path class="detail" d="M45 65 Q55 57 63 63"/>
+        <path class="detail" d="M195 130 Q201 122 202 114"/>
+        <path class="paintable" d="M40 59 L48 69 L39 76 L32 66 Z"/>
+        <path class="paintable" d="M194 124 L204 111 L210 118 L202 133 Z"/>
+      `,
+      Jeruk: `
+        <circle class="paintable" cx="120" cy="115" r="65"/>
+        <path class="paintable" d="M120 49 Q112 29 127 24 Q141 32 134 49 Z"/>
+        <path class="paintable" d="M126 43 Q153 21 171 38 Q155 56 126 43 Z"/>
+        <circle class="detail" cx="120" cy="115" r="48"/>
+      `,
+      Stroberi: `
+        <path class="paintable" d="M120 66 C90 40 53 62 62 98 C68 129 102 163 120 181 C138 163 172 129 178 98 C187 62 150 40 120 66 Z"/>
+        <path class="paintable" d="M120 66 Q93 38 83 45 Q96 64 120 66 Q144 38 157 45 Q144 63 120 66 Z"/>
+        <path class="detail" d="M91 88 L96 94 M145 89 L141 96 M115 110 L119 117 M151 124 L147 130 M94 130 L100 136 M124 148 L127 154"/>
+      `,
+      Wortel: `
+        <path class="paintable" d="M77 72 Q120 53 165 75 Q151 132 122 188 Q111 154 77 72 Z"/>
+        <path class="paintable" d="M117 62 Q94 38 99 19 Q119 34 122 58 Q125 28 146 18 Q151 43 127 64 Z"/>
+        <path class="detail" d="M94 98 L112 104 M108 126 L126 131 M120 151 L132 155"/>
+      `,
+      Tomat: `
+        <path class="paintable" d="M120 66 C91 45 55 69 60 111 C64 151 91 176 120 171 C149 176 176 151 180 111 C185 69 149 45 120 66 Z"/>
+        <path class="paintable" d="M120 72 Q103 48 91 55 L108 82 Q83 69 77 82 Q104 91 120 80 Q137 91 163 82 Q157 69 132 82 L149 55 Q137 48 120 72 Z"/>
+      `,
+      Jagung: `
+        <path class="paintable" d="M91 48 Q120 30 149 48 L153 149 Q120 180 87 149 Z"/>
+        <path class="paintable" d="M91 120 Q54 119 56 160 Q80 165 103 148 Z"/>
+        <path class="paintable" d="M149 120 Q186 119 184 160 Q160 165 137 148 Z"/>
+        <path class="detail" d="M104 61 L104 143 M120 52 L120 155 M136 61 L136 143 M91 85 L149 85 M88 110 L152 110 M99 137 L141 137"/>
+      `,
+      Brokoli: `
+        <path class="paintable" d="M105 123 L135 123 L145 187 L95 187 Z"/>
+        <circle class="paintable" cx="90" cy="91" r="31"/>
+        <circle class="paintable" cx="120" cy="70" r="36"/>
+        <circle class="paintable" cx="151" cy="91" r="31"/>
+        <circle class="paintable" cx="120" cy="107" r="34"/>
+      `
+    };
+
+    let selectedCategory = "buah";
+    let selectedItem = "Apel";
+    let currentAnswer = null;
+    let selectedColor = "#ef6565";
+    let answeredCorrectly = false;
+
+    const itemList = document.getElementById("item-list");
+    const generateButton = document.getElementById("generate-button");
+    const activity = document.getElementById("activity");
+    const loading = document.getElementById("loading");
+    const errorBox = document.getElementById("error");
+
+    function renderItems() {
+      itemList.innerHTML = "";
+
+      items[selectedCategory].forEach((item) => {
+        const button = document.createElement("button");
+
+        button.className = "item-button" +
+          (item.name === selectedItem ? " active" : "");
+
+        button.innerHTML =
+          `<span class="item-emoji">${item.emoji}</span>${item.name}`;
+
+        button.addEventListener("click", () => {
+          selectedItem = item.name;
+          renderItems();
+          activity.classList.add("hidden");
+          errorBox.classList.add("hidden");
+        });
+
+        itemList.appendChild(button);
+      });
+    }
+
+    document.querySelectorAll(".category-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedCategory = button.dataset.category;
+        selectedItem = items[selectedCategory][0].name;
+
+        document.querySelectorAll(".category-button").forEach((b) => {
+          b.classList.remove("active");
+        });
+
+        button.classList.add("active");
+        renderItems();
+        activity.classList.add("hidden");
+        errorBox.classList.add("hidden");
+      });
+    });
+
+    async function generateQuestion() {
+      generateButton.disabled = true;
+      loading.classList.remove("hidden");
+      errorBox.classList.add("hidden");
+      activity.classList.add("hidden");
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            category: selectedCategory,
+            item: selectedItem
+          })
+        });
+
+        // Baca respons sebagai teks terlebih dahulu.
+        const responseText = await response.text();
+
+        // Periksa apakah server mengirim JSON yang valid.
+        let data;
+
+        try {
+          data = responseText ? JSON.parse(responseText) : null;
+        } catch {
+          throw new Error(
+            `Respons server bukan JSON yang valid. HTTP ${response.status}. ` +
+            `Detail: ${responseText.slice(0, 200) || "Respons kosong."}`
+          );
+        }
+
+        if (!data) {
+          throw new Error(
+            `Server mengirim respons kosong. HTTP ${response.status}.`
+          );
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || `Permintaan gagal. HTTP ${response.status}.`
+          );
+        }
+
+        // Validasi hasil soal dari AI.
+        if (
+          !Number.isInteger(data.number1) ||
+          !Number.isInteger(data.number2) ||
+          data.number1 < 0 ||
+          data.number2 < 0 ||
+          data.number1 + data.number2 > 5 ||
+          !Number.isInteger(data.answer) ||
+          data.answer !== data.number1 + data.number2 ||
+          typeof data.question !== "string" ||
+          typeof data.coloring_instruction !== "string" ||
+          typeof data.encouragement !== "string"
+        ) {
+          throw new Error("Soal yang diterima tidak sesuai aturan.");
+        }
+
+        currentAnswer = data.answer;
+        answeredCorrectly = false;
+
+        document.getElementById("question").textContent =
+          data.question;
+
+        document.getElementById("feedback").textContent =
+          "Pilih jawaban yang benar, ya!";
+
+        document.getElementById("coloring-instruction").textContent =
+          data.coloring_instruction;
+
+        document.getElementById("encouragement").textContent =
+          data.encouragement;
+
+        document.getElementById("encouragement").classList.add("hidden");
+        document.getElementById("coloring").classList.add("hidden");
+
+        document.getElementById("sketch-title").textContent =
+          "Sketsa " + selectedItem + " untuk diwarnai";
+
+        document.getElementById("sketch").innerHTML =
+          sketches[selectedItem];
+
+        createAnswers();
+        activity.classList.remove("hidden");
+
+        activity.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+
+      } catch (error) {
+        console.error("Kesalahan membuat soal:", error);
+        errorBox.textContent = error.message;
+        errorBox.classList.remove("hidden");
+      } finally {
+        generateButton.disabled = false;
+        loading.classList.add("hidden");
+      }
+    }
+
+    function createAnswers() {
+      const answers = document.getElementById("answers");
+      answers.innerHTML = "";
+
+      for (let number = 0; number <= 5; number++) {
+        const button = document.createElement("button");
+
+        button.className = "answer-button";
+        button.textContent = number;
+
+        button.addEventListener("click", () => {
+          checkAnswer(number);
+        });
+
+        answers.appendChild(button);
+      }
+    }
+
+    function checkAnswer(answer) {
+      const feedback = document.getElementById("feedback");
+
+      if (answeredCorrectly) return;
+
+      if (answer === currentAnswer) {
+        answeredCorrectly = true;
+        feedback.textContent = "Hebat! Jawabanmu benar! 🎉";
+
+        document.querySelectorAll(".answer-button").forEach((button) => {
+          button.disabled = true;
+        });
+
+        document.getElementById("coloring").classList.remove("hidden");
+        document.getElementById("encouragement").classList.remove("hidden");
+
+      } else {
+        feedback.textContent = "Belum tepat. Ayo coba lagi! 😊";
+      }
+    }
+
+    document.querySelectorAll(".color-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedColor = button.dataset.color;
+
+        document.querySelectorAll(".color-button").forEach((b) => {
+          b.classList.remove("active");
+        });
+
+        button.classList.add("active");
+      });
+    });
+
+    document.getElementById("sketch").addEventListener("click", (event) => {
+      if (event.target.classList.contains("paintable")) {
+        event.target.style.fill = selectedColor;
+      }
+    });
+
+    generateButton.addEventListener("click", generateQuestion);
+
+    renderItems();
+  </script>
+</body>
 </html>

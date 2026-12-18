@@ -1,7 +1,7 @@
 export default async function handler(request, response) {
   if (request.method !== "POST") {
     return response.status(405).json({
-      error: "Gunakan metode POST.",
+      error: "Metode request harus POST.",
     });
   }
 
@@ -9,45 +9,26 @@ export default async function handler(request, response) {
   const model = process.env.OPENROUTER_MODEL;
 
   if (!apiKey || !model) {
-    console.error("Konfigurasi OpenRouter belum lengkap.");
     return response.status(503).json({
-      error: "Konfigurasi OpenRouter belum lengkap.",
+      error: "API Key atau model OpenRouter belum dikonfigurasi.",
     });
   }
 
-  const observation = request.body?.observation;
+  const { category, item } = request.body || {};
+
+  const allowedItems = {
+    buah: ["Apel", "Pisang", "Jeruk", "Stroberi"],
+    sayur: ["Wortel", "Tomat", "Jagung", "Brokoli"],
+  };
 
   if (
-    !observation ||
-    !Number.isInteger(observation.levelNumber) ||
-    observation.levelNumber < 1 ||
-    observation.levelNumber > 50 ||
-    typeof observation.skill !== "string" ||
-    !Array.isArray(observation.attempts) ||
-    observation.attempts.length < 1 ||
-    observation.attempts.length > 12 ||
-    !observation.attempts.every(
-      (answer) => Number.isInteger(answer) && answer >= 1 && answer <= 12
-    )
+    !allowedItems[category] ||
+    !allowedItems[category].includes(item)
   ) {
     return response.status(400).json({
-      error: "Data hasil level tidak valid.",
+      error: "Pilihan buah atau sayur tidak valid.",
     });
   }
-
-  const safeObservation = {
-    levelNumber: observation.levelNumber,
-    skill: observation.skill.slice(0, 80),
-    difficulty: String(observation.difficulty || "").slice(0, 80),
-    attempts: observation.attempts,
-    wrongAnswers: Array.isArray(observation.wrongAnswers)
-      ? observation.wrongAnswers.slice(0, 11)
-      : [],
-    points: Number.isInteger(observation.points) ? observation.points : 0,
-    previousSameSkillResults: Array.isArray(observation.previousSameSkillResults)
-      ? observation.previousSameSkillResults.slice(-10)
-      : [],
-  };
 
   try {
     const upstream = await fetch(
@@ -57,9 +38,6 @@ export default async function handler(request, response) {
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          ...(process.env.APP_URL
-            ? { "HTTP-Referer": process.env.APP_URL }
-            : {}),
           "X-Title": "Math & Color",
         },
         body: JSON.stringify({
@@ -68,47 +46,69 @@ export default async function handler(request, response) {
             {
               role: "system",
               content:
-                "Kamu menyusun catatan belajar singkat untuk orang tua anak usia 3–5 tahun. " +
-                "Gunakan hanya data observasi yang diberikan. Jangan mendiagnosis atau memberi label. " +
-                "Jelaskan hasil level ini dan beri satu saran latihan sederhana. Maksimal 3 kalimat, " +
-                "bahasa Indonesia. Jangan meminta atau menyebut data pribadi anak.",
+                "Buat soal penjumlahan sederhana untuk anak usia 4-5 tahun. " +
+                "Gunakan hanya buah dan sayur. Hasil penjumlahan maksimal 5. " +
+                "Berikan instruksi mewarnai yang sederhana. " +
+                "Balas hanya dalam format JSON dengan properti: " +
+                "number1, number2, answer, question, coloring_instruction, encouragement. " +
+                "number1 dan number2 harus bilangan bulat positif. " +
+                "answer harus sama dengan hasil penjumlahan. " +
+                "question, coloring_instruction, dan encouragement menggunakan bahasa Indonesia."
             },
             {
               role: "user",
-              content: JSON.stringify(safeObservation),
+              content: `Buat soal berhitung menggunakan ${item} dari kategori ${category}.`,
             },
           ],
-          max_tokens: 180,
+          response_format: {
+            type: "json_object",
+          },
+          max_tokens: 250,
         }),
       }
     );
 
     if (!upstream.ok) {
-      const errorDetail = await upstream.text();
-      console.error("OpenRouter Error:", {
-        status: upstream.status,
-        detail: errorDetail,
-      });
+      console.error("OpenRouter:", await upstream.text());
       return response.status(502).json({
-        error: "OpenRouter gagal memproses permintaan.",
+        error: "OpenRouter gagal memproses soal.",
       });
     }
 
-    const data = await upstream.json();
-    const reply = data.choices?.[0]?.message?.content;
+    const result = await upstream.json();
+    const content = result.choices?.[0]?.message?.content;
 
-    if (typeof reply !== "string" || !reply.trim()) {
-      console.error("Respons AI kosong atau tidak valid:", data);
+    if (!content) {
       return response.status(502).json({
-        error: "AI tidak mengembalikan catatan.",
+        error: "AI tidak memberikan jawaban.",
       });
     }
 
-    return response.status(200).json({ reply: reply.trim() });
+    const data = JSON.parse(content);
+
+    if (
+      !Number.isInteger(data.number1) ||
+      !Number.isInteger(data.number2) ||
+      data.number1 < 1 ||
+      data.number2 < 1 ||
+      data.number1 + data.number2 > 5 ||
+      data.answer !== data.number1 + data.number2 ||
+      typeof data.question !== "string" ||
+      typeof data.coloring_instruction !== "string" ||
+      typeof data.encouragement !== "string"
+    ) {
+      return response.status(502).json({
+        error: "Format soal dari AI tidak sesuai.",
+      });
+    }
+
+    return response.status(200).json(data);
+
   } catch (error) {
-    console.error("Kesalahan komunikasi OpenRouter:", error);
+    console.error("Kesalahan API:", error);
+
     return response.status(502).json({
-      error: "Tidak dapat menghubungi OpenRouter saat ini.",
+      error: "Tidak dapat menghubungi layanan AI.",
     });
   }
 }
