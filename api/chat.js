@@ -1,3 +1,111 @@
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+
+const ALLOWED_ITEMS = {
+  buah: ["Apel", "Pisang", "Jeruk", "Stroberi"],
+  sayur: ["Wortel", "Tomat", "Jagung", "Brokoli"],
+};
+
+// Membuat instruksi untuk AI
+function buildMathPrompt(category, item) {
+  return [
+    "Buat satu soal penjumlahan sederhana untuk anak usia 4-5 tahun.",
+    `Objek pembelajaran: ${item}.`,
+    `Kategori: ${category}.`,
+    "Gunakan angka positif dan hasil penjumlahan maksimal 5.",
+    "Buat pertanyaan singkat dan mudah dipahami anak.",
+    "Berikan instruksi mewarnai yang sederhana sesuai objek.",
+    "Gunakan bahasa Indonesia.",
+    "Balas hanya dengan JSON valid tanpa Markdown.",
+    "Gunakan struktur JSON berikut:",
+    JSON.stringify({
+      number1: 1,
+      number2: 2,
+      answer: 3,
+      question: "Ada 1 apel dan 2 apel. Berapa semuanya?",
+      coloring_instruction: "Warnai apel dengan warna merah.",
+      encouragement: "Hebat! Ayo terus belajar!",
+    }),
+  ].join("\n");
+}
+
+// Mengambil JSON dari respons AI
+function extractJsonFromText(content) {
+  if (Array.isArray(content)) {
+    content = content
+      .map((part) => {
+        if (typeof part === "string") return part;
+        return part?.text || "";
+      })
+      .join("");
+  }
+
+  if (typeof content !== "string" || !content.trim()) {
+    throw new Error("Respons AI kosong atau tidak tersedia.");
+  }
+
+  const cleaned = content
+    .replace(/```(?:json)?/gi, "")
+    .replace(/```/g, "")
+    .trim();
+
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+
+  if (start === -1 || end === -1 || end < start) {
+    throw new Error("Respons AI tidak mengandung JSON.");
+  }
+
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1));
+  } catch {
+    throw new Error("Format JSON dari AI tidak valid.");
+  }
+}
+
+// Memvalidasi hasil soal dari AI
+function validateMathQuestion(data) {
+  const {
+    number1,
+    number2,
+    answer,
+    question,
+    coloring_instruction,
+    encouragement,
+  } = data || {};
+
+  if (
+    !Number.isInteger(number1) ||
+    !Number.isInteger(number2) ||
+    number1 < 1 ||
+    number2 < 1 ||
+    number1 + number2 > 5 ||
+    answer !== number1 + number2
+  ) {
+    throw new Error("Hasil penjumlahan AI tidak valid.");
+  }
+
+  if (
+    typeof question !== "string" ||
+    !question.trim() ||
+    typeof coloring_instruction !== "string" ||
+    !coloring_instruction.trim() ||
+    typeof encouragement !== "string" ||
+    !encouragement.trim()
+  ) {
+    throw new Error("Data soal AI tidak lengkap.");
+  }
+
+  return {
+    number1,
+    number2,
+    answer,
+    question,
+    coloring_instruction,
+    encouragement,
+  };
+}
+
+// API Handler
 export default async function handler(request, response) {
   if (request.method !== "POST") {
     return response.status(405).json({
@@ -6,24 +114,19 @@ export default async function handler(request, response) {
   }
 
   const apiKey = process.env.OPENROUTER_API_KEY;
-  const model = process.env.OPENROUTER_MODEL;
+  const model = process.env.OPENROUTER_MODEL || "openrouter/free";
 
-  if (!apiKey || !model) {
+  if (!apiKey) {
     return response.status(503).json({
-      error: "API Key atau model OpenRouter belum dikonfigurasi.",
+      error: "OPENROUTER_API_KEY belum dikonfigurasi.",
     });
   }
 
   const { category, item } = request.body || {};
 
-  const allowedItems = {
-    buah: ["Apel", "Pisang", "Jeruk", "Stroberi"],
-    sayur: ["Wortel", "Tomat", "Jagung", "Brokoli"],
-  };
-
   if (
-    !allowedItems[category] ||
-    !allowedItems[category].includes(item)
+    !ALLOWED_ITEMS[category] ||
+    !ALLOWED_ITEMS[category].includes(item)
   ) {
     return response.status(400).json({
       error: "Pilihan buah atau sayur tidak valid.",
@@ -31,84 +134,85 @@ export default async function handler(request, response) {
   }
 
   try {
-    const upstream = await fetch(
-      "https://openrouter.ai/api/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          "X-Title": "Math & Color",
-        },
-        body: JSON.stringify({
-          model,
-          messages: [
-            {
-              role: "system",
-              content:
-                "Buat soal penjumlahan sederhana untuk anak usia 4-5 tahun. " +
-                "Gunakan hanya buah dan sayur. Hasil penjumlahan maksimal 5. " +
-                "Berikan instruksi mewarnai yang sederhana. " +
-                "Balas hanya dalam format JSON dengan properti: " +
-                "number1, number2, answer, question, coloring_instruction, encouragement. " +
-                "number1 dan number2 harus bilangan bulat positif. " +
-                "answer harus sama dengan hasil penjumlahan. " +
-                "question, coloring_instruction, dan encouragement menggunakan bahasa Indonesia."
-            },
-            {
-              role: "user",
-              content: `Buat soal berhitung menggunakan ${item} dari kategori ${category}.`,
-            },
-          ],
-          response_format: {
-            type: "json_object",
+    const upstream = await fetch(OPENROUTER_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "X-Title": "Math & Color",
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          {
+            role: "system",
+            content:
+              "Kamu adalah asisten pembelajaran anak usia 4-5 tahun. " +
+              "Buat soal penjumlahan sederhana dengan hasil maksimal 5. " +
+              "Jawab menggunakan JSON valid tanpa Markdown.",
           },
-          max_tokens: 250,
-        }),
-      }
-    );
+          {
+            role: "user",
+            content: buildMathPrompt(category, item),
+          },
+        ],
+        max_tokens: 300,
+      }),
+    });
+
+    const rawResponse = await upstream.text();
+
+    let result;
+
+    try {
+      result = JSON.parse(rawResponse);
+    } catch {
+      console.error("Respons OpenRouter bukan JSON valid.");
+
+      return response.status(502).json({
+        error: "Respons dari layanan AI tidak dapat dibaca.",
+      });
+    }
 
     if (!upstream.ok) {
-      console.error("OpenRouter:", await upstream.text());
+      console.error("OpenRouter error:", {
+        status: upstream.status,
+        message: result.error?.message,
+        model,
+      });
+
       return response.status(502).json({
-        error: "OpenRouter gagal memproses soal.",
+        error:
+          result.error?.message ||
+          "Layanan AI gagal memproses permintaan.",
       });
     }
 
-    const result = await upstream.json();
-    const content = result.choices?.[0]?.message?.content;
+    const choice = result.choices?.[0];
+    const message = choice?.message;
 
-    if (!content) {
-      return response.status(502).json({
-        error: "AI tidak memberikan jawaban.",
-      });
+    console.log("OpenRouter response:", {
+      model: result.model,
+      finish_reason: choice?.finish_reason,
+      has_content: Boolean(message?.content),
+    });
+
+    if (!message?.content) {
+      throw new Error(
+        "AI tidak memberikan konten jawaban. Silakan coba kembali."
+      );
     }
 
-    const data = JSON.parse(content);
+    const parsedData = extractJsonFromText(message.content);
+    const validatedData = validateMathQuestion(parsedData);
 
-    if (
-      !Number.isInteger(data.number1) ||
-      !Number.isInteger(data.number2) ||
-      data.number1 < 1 ||
-      data.number2 < 1 ||
-      data.number1 + data.number2 > 5 ||
-      data.answer !== data.number1 + data.number2 ||
-      typeof data.question !== "string" ||
-      typeof data.coloring_instruction !== "string" ||
-      typeof data.encouragement !== "string"
-    ) {
-      return response.status(502).json({
-        error: "Format soal dari AI tidak sesuai.",
-      });
-    }
-
-    return response.status(200).json(data);
+    return response.status(200).json(validatedData);
 
   } catch (error) {
-    console.error("Kesalahan API:", error);
+    console.error("Kesalahan API:", error.message);
 
     return response.status(502).json({
-      error: "Tidak dapat menghubungi layanan AI.",
+      error: error.message || "Tidak dapat menghubungi layanan AI.",
     });
   }
 }
