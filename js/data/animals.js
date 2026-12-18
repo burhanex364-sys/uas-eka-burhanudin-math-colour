@@ -71,8 +71,19 @@ const markings = {
   merak: '<path d="M104 94Q58 43 55 72q-3 22 41 36m15-14q46-51 49-22 3 22-41 36"/>',
 };
 
+const featuredDrawings = {
+  kucing: '<path class="animal-fill" d="M45 83 52 35 91 61Q110 53 130 61l38-26 7 49q15 20 8 48-10 38-72 38T39 132q-9-27 6-49Z"/><path class="animal-fill" d="M48 126q-35 7-27 38 8 17 35 0m105-4q38 5 34-24-2-12-17-14"/>',
+  anjing: '<path class="animal-fill" d="M54 67Q32 38 22 61q-9 34 23 57-4 34 37 47h68q39-13 37-48 31-24 16-54-13-22-37 5-22-18-53-12-32-6-59 11Z"/><path class="animal-fill" d="M47 143q-17 22-5 29h25m81-1q18 3 23-12"/>',
+  "kura-kura": '<path class="animal-fill" d="M46 116q-4-52 61-60 66 0 68 60-6 40-65 42-58-1-64-42Z"/><path class="animal-fill" d="M173 111q35-20 42 2 4 19-30 21M62 147l-8 20h28l8-18m61 0 7 18h25l-10-23"/>',
+  "ikan badut": '<path class="animal-fill" d="M30 104q32-53 107-37l38-31v53q24 15 0 30v53l-38-31q-75 16-107-37Z"/><path class="animal-fill" d="M91 71q-18 32 0 66m26-68q-16 34 0 70"/>',
+  gajah: '<path class="animal-fill" d="M42 88q5-40 61-43 55-3 70 38 25 11 17 43-5 22-25 26H62q-25-8-20-64Z"/><ellipse class="animal-fill" cx="105" cy="94" rx="33" ry="40"/><path class="animal-fill" d="M165 103q39 8 25 42-8 18-25 13-10-4-5-20l7-23Z"/><path class="animal-fill" d="M57 145v22h27l4-21m53 0 4 21h27v-23"/>',
+  kelinci: '<path class="animal-fill" d="M50 112q0-42 55-48 59 0 66 48 2 42-59 54-61-8-62-54Z"/><path class="animal-fill" d="M83 68Q52 16 70 13q21-3 32 52m18 0q3-62 25-54 17 8-5 62"/>',
+  beruang: '<path class="animal-fill" d="M43 86q-2-40 36-44 17-1 27 15 11-16 28-15 39 4 39 44 16 20 8 52-9 31-67 31-59 0-70-31-9-31-1-52Z"/><circle class="animal-fill" cx="52" cy="52" r="20"/><circle class="animal-fill" cx="165" cy="52" r="20"/>',
+  "burung hantu": '<path class="animal-fill" d="M42 69 35 31l38 21q35-20 70 0l38-21-7 39q20 57-22 91-40 28-87 0Q22 126 42 69Z"/><path class="animal-fill" d="m73 145-18 23 34-9m47 0 34 9-18-23"/>'
+};
+
 export function createAnimalSketch(animal) {
-  const body = drawings[animal.kind] || drawings.mammal;
+  const body = featuredDrawings[animal.name] || drawings[animal.kind] || drawings.mammal;
   const face = faces[animal.kind] || faces.mammal;
   const belly = bellies[animal.kind] || "";
   const detail = markings[animal.name] || "";
