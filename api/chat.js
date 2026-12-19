@@ -153,7 +153,7 @@ export default async function handler(request, response) {
             content: buildMathPrompt(category, item),
           },
         ],
-        max_tokens: 1200,
+        max_tokens: 2300,
       }),
     });
 
