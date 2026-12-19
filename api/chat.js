@@ -124,10 +124,7 @@ export default async function handler(request, response) {
 
   const { category, item } = request.body || {};
 
-  if (
-    !ALLOWED_ITEMS[category] ||
-    !ALLOWED_ITEMS[category].includes(item)
-  ) {
+  if (!ALLOWED_ITEMS[category] || !ALLOWED_ITEMS[category].includes(item)) {
     return response.status(400).json({
       error: "Pilihan buah atau sayur tidak valid.",
     });
@@ -156,7 +153,7 @@ export default async function handler(request, response) {
             content: buildMathPrompt(category, item),
           },
         ],
-        max_tokens: 300,
+        max_tokens: 1200,
       }),
     });
 
@@ -183,8 +180,7 @@ export default async function handler(request, response) {
 
       return response.status(502).json({
         error:
-          result.error?.message ||
-          "Layanan AI gagal memproses permintaan.",
+          result.error?.message || "Layanan AI gagal memproses permintaan.",
       });
     }
 
@@ -198,8 +194,16 @@ export default async function handler(request, response) {
     });
 
     if (!message?.content) {
+      console.error("AI response kosong:", {
+        model: result.model,
+        finish_reason: choice?.finish_reason,
+        has_content: Boolean(message?.content),
+      });
+
       throw new Error(
-        "AI tidak memberikan konten jawaban. Silakan coba kembali."
+        choice?.finish_reason === "length"
+          ? "Jawaban AI terpotong karena batas token. Silakan coba kembali."
+          : "AI tidak memberikan jawaban. Silakan coba kembali.",
       );
     }
 
@@ -207,7 +211,6 @@ export default async function handler(request, response) {
     const validatedData = validateMathQuestion(parsedData);
 
     return response.status(200).json(validatedData);
-
   } catch (error) {
     console.error("Kesalahan API:", error.message);
 
